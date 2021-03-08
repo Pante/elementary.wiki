@@ -1,6 +1,6 @@
 For reasons unknown, broaching the subject of annotation processors seem to elicit some primordial fear. People tend to associate annotation processing with not borderline witchcraft and sorcery perform-able only by most adept of basement wizards. It doesn't have to be that way. Annotation processing doesn't have to be the big scary monster hiding under the bed. 
 
-No doubt, problems with annotation processing _do_ exist, but so do solutions to those problems. In particular, one problem that stands out is the difficulty in unit testing annotation processors. A problem that elementary tackles heads on.
+No doubt, problems with annotation processing _do_ exist, but so _do_ solutions to those problems. In particular, one problem that stands out is the difficulty in unit testing annotation processors. A problem that elementary tackles heads on.
 
 ## What's this Annotation Processing Thingamajig?
 For the uninitiated, an annotation processor is similar to a compiler plug-in. Like it's namesake, it can be called by the compiler to _process_ annotations, i.e. `@Nullable` during the compilation. Said _process_ covers an extremely broad and vague expanse. Everything from simple value validation to a full-blown pluggable type system like the [checker-framework](https://github.com/typetools/checker-framework). Your simple `@Builder` annotation builder to full-blown dependency injection via code generation like [Dagger](https://github.com/google/dagger). 
