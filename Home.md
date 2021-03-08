@@ -4,11 +4,17 @@
 * Composable `Element` and `TypeMirror` matching 
 * Utilities to reduce boilerplate code while creating annotation processors
 
-Elementary provides JUnit 5 extensions under the `elementary` artifact that simplifies unit testing annotation processors with an emphasis on the developer's quality of life. An actual `javac` instance is invoked to provide a real annotation processing environment rather than mocking/reimplementing `javax.lang.model.*` which is error-prone and buggy. Please read [using elementary]() to get started.
+Elementary provides JUnit 5 extensions under the `elementary` artifact that simplifies unit testing annotation processors with an emphasis on the developer's quality of life. An actual `javac` instance is invoked to provide a real annotation processing environment rather than mocking/reimplementing `javax.lang.model.*` which is error-prone and buggy. 
 
-Satisfactory is a `Element` and `TypeMirror` matching library designed to be composable and fluent. It was created from our experience working on Chimera's [typist](https://github.com/Pante/chimera) project. The library strives to make `Element` and `TypeMirror` matching code less verbose and more readable. Please read [using satisfactory]() to get started.
+Please read [using elementary]() to get started.
 
-Utilitary is a library that provides frequently used utilities to simplify implementation of annotation processors. Please read [using utilitary]() to get started.
+Satisfactory is a `Element` and `TypeMirror` matching library designed to be composable and fluent. It was created from our experience working on Chimera's [typist](https://github.com/Pante/chimera) project. The library strives to make `Element` and `TypeMirror` matching code less verbose and more readable. 
+
+Please read [using satisfactory]() to get started.
+
+Utilitary is a library that provides frequently used utilities to simplify implementation of annotation processors. 
+
+Please read [using utilitary]() to get started.
 
 *** 
 **Requires Java 11.** [**Why Java 11?**](https://github.com/Pante/elementary/wiki/faqwhy-does-elementary-require-java-11-and-above)
