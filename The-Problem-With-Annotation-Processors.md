@@ -14,7 +14,7 @@ Ironically, it is the good design of the [`java.compiler`](https://docs.oracle.c
 
 We can't just _"peek definition"_ inside our IDEs to view the implementation either since there _is no_ implementation. We can view the source code of the compiler, but that alone is tedious enough to put off most people. We can read the language specification to better understand the language model, but I find most people will cry witchcraft and sorcery.
 
-What if I now told you that it didn't have to be so hard? That it _could_ all have been avoided? Emphasis on _could_, if only [JEP 119: javax.lang.model Implementation Backed by Core Reflection](https://openjdk.java.net/jeps/119) had shipped with Java 8. Now I'm annoyed.
+What if I now told you that it didn't have to be so hard? That it _could_ all have been avoided? Emphasis on _could_, if only [JEP 119: javax.lang.model Implementation Backed by Core Reflection](https://openjdk.java.net/jeps/119) had shipped with Java 8. Great, now I'm annoyed.
 
 
 
