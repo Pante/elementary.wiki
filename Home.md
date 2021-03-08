@@ -1,4 +1,4 @@
-**Elementary is a suite of libraries that simplify creating and unit testing annotation processors.**
+### The Elementary project is a suite of libraries that simplify creating and unit testing annotation processors
 * Provides a real annotation processing environment rather than reimplementing [`javax.lang.model.*`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/package-summary.html) 
 * Supports JUnit 5 while remaining unopinionated about which test assertion library is used
 * Composable `Element` and `TypeMirror` matching 
