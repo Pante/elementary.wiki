@@ -1,14 +1,29 @@
 For reasons unknown, broaching the subject of annotation processors seem to elicit some primordial fear. People tend to associate annotation processing with borderline witchcraft and sorcery performable only by most adept of basement wizards. It doesn't have to be that way. Annotation processing doesn't have to be the big scary monster hiding under the bed. 
 
-No doubt, problems with annotation processing _do_ exist, but so _do_ solutions to those problems. In particular, one problem that stands out is the difficulty in unit testing annotation processors. A problem that elementary tackles.
+No doubt, problems with annotation processing _do_ exist, but so _do_ solutions to those problems. One problem that stands out in particular, is the difficulty in unit testing annotation processors. A problem that elementary tackles.
 
 ## What's this Annotation Processing Thingamajig?
-For the uninitiated, an annotation processor is similar to a compiler plug-in. Like it's namesake, it can be called by the compiler to _process_ annotations, i.e. `@Nullable` during the compilation. Said _process_ covers an extremely broad and vague expanse. Everything from simple value validation to a full-blown pluggable type system like the [checker-framework](https://github.com/typetools/checker-framework). Your simple `@Builder` annotation builder to full-blown dependency injection via code generation like [Dagger](https://github.com/google/dagger). 
+For the uninitiated, an annotation processor is similar to a compiler plug-in. Like it's namesake, it can be called by the compiler to _process_ annotations, i.e. `@Nullable` during compilation. Said _process_ covers an extremely broad and vague expanse. Everything from simple value validation to a full-blown pluggable type system like the [checker-framework](https://github.com/typetools/checker-framework). Your simple `@Builder` annotation builder to full-blown dependency injection via code generation like [Dagger](https://github.com/google/dagger). 
 
 Post Java 9, it resides inside the [`java.compiler`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/module-summary.html) module. Inside an annotation processor lies the fabled domain of [`Element`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/element/package-summary.html)s and [`TypeMirror`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/type/package-summary.html)s; counterparts to the reflection framework found in Javaland. `Element`s represent syntactical constructs such as methods, arrays etc. while `TypeMirror`s represent, well, types such as reference types (classes) and primitives but I digress.
 
 ## Why So Difficult?
-So what makes testing annotation processing so difficult? In my opinion, everything about the annotation processing environment. It's certainly not the fault of the designers behind the annotation processors. Just the annotation environment being unavailable outside of a compiler. Without a proper annotation processing environment, testing one the _normal_ way is a lost cause.
+So what makes testing annotation processing so difficult? In my opinion, everything about the annotation processing environment. I’m not claiming that the environment is some evil grotesque being, it’s actually surprisingly well-designed. The problem lies squarely with the unavailability of the environment outside the compiler. Without an environment, testing an annotation processor is a lost cause.
+
+At this junction, we have four solutions to overcome this pickle.
+
+* Don’t bother unit testing
+* Wait for something, anything to happen
+* Mock/reimplement the annotation processing environment
+* Smuggle the annotation processing environment outside of the compiler
+
+To keep a long story short, we ended up becoming smugglers.
+
+
+
+
+
+<— old content —>
 
 Ironically, it is the good design of the [`java.compiler`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/module-summary.html) module which rely on an abundance of abstract types that is it's achille's heel. With abstract types, it is difficult to reason about intended behaviour. Since most types are abstract and it is difficult to reason about intended behaviour, it is even more difficult to create proper stubs for said abstract types.
 
@@ -25,7 +40,7 @@ What if I now told you that it didn't have to be so hard? That it _could_ all ha
 
 
 
-<-- Old Content -->
+<-- Older Content -->
 
 
 #### A Brief History
