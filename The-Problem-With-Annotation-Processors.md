@@ -10,8 +10,52 @@ Post Java 9, it resides inside the [`java.compiler`](https://docs.oracle.com/en/
 ## Why So Difficult?
 So what makes testing annotation processing so difficult? In my opinion, everything about the annotation processing environment. I’m not claiming that the environment is some evil grotesque being, it’s actually surprisingly well-designed. The problem lies squarely with the unavailability of the environment outside the compiler. Without an environment, testing an annotation processor is a lost cause.
 
-At this junction, we have four solutions to overcome this pickle.
+A good drinking game is taking a shot for each method call in an annotation processor that requires an annotation processing environment.
+```java
+import com.karuslabs.utilitary.Logger;
+import com.karuslabs.utilitary.type.TypeMirrors;
 
+import java.util.Set;
+import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.ProcessingEnvironment;
+import javax.annotation.processing.RoundEnvironment;
+import javax.lang.model.element.TypeElement;
+import javax.lang.model.element.VariableElement;
+import javax.lang.model.util.Elements;
+
+class StringFieldLint extends AbstractProcessor {
+    Elements elements;
+    TypeMirrors types;
+    Logger logger;    
+
+    @Override
+    public void init(ProcessingEnvironment environment) {
+        super.init(environment);
+        elements = environment.getElementUtils(); // (1)
+        types = new TypeMirrors(elements, environment.getTypeUtils()); // (2)
+        logger = new Logger(environment.getMessager()); // (3)
+    }
+    
+    @Override
+    public boolean process(Set<? extends TypeElement> set, RoundEnvironment round) {
+        var elements = round.getElementsAnnotatedWith(Case.class); // (4)
+        for (var element : elements) {
+            if (!(element instanceof VariableElement)) {
+                logger.error(element, "Element is not a variable"); // (5)
+                continue;
+            }
+            
+            var variable = (VariableElement) element;
+            if (!types.isSameType(variable.asType(), types.type(String.class))) { // (6) (7) (8)
+                logger.error(element, "Element is not a string"); // (9)
+                continue;
+            }
+        }
+        return false;
+    }
+}
+```
+Pretty much everything requires an annotation processing environment as illustrated above. At this junction, we have four solutions to overcome this pickle:
 * Don’t bother unit testing
 * Wait for something, anything to happen
 * Mock/reimplement the annotation processing environment
@@ -19,6 +63,8 @@ At this junction, we have four solutions to overcome this pickle.
 
 To keep a long story short, we ended up becoming smugglers.
 
+## Smuggler's Journey
+While trawling the web, I found Google's [compile-testing](https://github.com/google/compile-testing) project, a hidden gem buried beneath the swathes of 
 
 
 
