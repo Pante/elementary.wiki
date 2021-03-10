@@ -72,11 +72,38 @@ While trawling the web, I discovered Google's [compile-testing](https://github.c
 
 * The utilities for working with the annotation processing environment is limited. It works, but it can be significantly more diverse and ergonomic.
 
+* Inability to traverse the `Element`s and `TypeMirror`s of compiled files in a test. This is essential to allow compiled files to be used as test cases.
+
+* Scope limitation of the annotation processing environment. The annotation processing environment is limited to the scope of a test method. This is inconvenient as initialization of test state cannot be shared and stored between multiple tests. Furthermore, the design lends itself to unexpected behaviour.
+```java
+class SomeTest {
+  @Rule CompilationRule rule = new CompilationRule();
+  Types types = rule.getTypes(); // Throws an exception even though it the method can be called
+
+  @Test
+  void test() {
+    ...
+  }
+}
+```
+
 This isn't to say that the project is _bad_, just that our objectives are different. In fact, some parts of elementary is based on compile-testing. As its name implies, compile-testing focuses on testing the compilation of code, not annotation processing. That's not our objective. Our objective is to simplify unit testing annotation processors. Thus, after a healthy dose of _"Hold my beer"_ and _[Not Invented Here Syndrome](https://docs.oracle.com/javase/8/docs/api/java/util/logging/package-summary.html)_, the elementary project was conceived. 
 
 ## Elementary, My Dear Watson
+With compile-testing as a foundation, we embarked on a quest to bring Elementary to life. Starting with a clean slate blessed us with the freedom to make decisions that would otherwise incite an angry mob with pitchforks and torches:
 
-WIP LEAVE ME ALONE :(
+* Only support Java 11 & above. The module system in Java 9 introduced some breaking changes to the `jdk.compiler` module and `ClassLoader`s. We don't want to deal with that.
+
+* Support only JUnit 5. We do not want to support a JUnit 4 equivalent that we do not use.
+
+
+
+
+
+
+
+
+
 
 
 <— old content —>
@@ -104,21 +131,6 @@ Unfortunately, I could not afford to just cross my fingers and wait for the issu
 
 A problem bigger than testing annotation processors is mocking/re-implementing the environment. Until I started using elementary, all the types and elements were manually mocked which was tedious and the exact reason why I started loathing testing in the first place, so that was thrown out of the window pretty quickly. In regards to re-implementing the environment, it boiled down to trust, or a lack thereof. Only a few seemingly unmaintained proof-of-concept re-implementations existed. How can I trust those implementations to behave exactly the same as the actual environment? If anything, having a wrongly re-implemented environment is even worse than none. Furthermore, the specifications behind the behaviour of `javax.lang.model.*` related packages is anything but trivial (it's pretty much the specifications for the Java language). Furthermore, re-implementing the environment is prone to breakage when new language features, i.e records are released. This ruled out mocking/re-implementing the environment.
 
-
-One of the many quality of life issues is the scope limitation of the annotation processing environment to test methods. This prevents fields in the test class from being initialized and counter-intuitive as doing so will cause an exception to be thrown. Another deal-breaker is the lack of methods to retrieve elements being processed.
-```java
-class UnderTest {
-  @Rule
-  CompilationRule rule = new CompilationRule();
-  Types types = rule.getTypes(); // Throws an exception
-  TypeMirror expected = ... // Initialize expected using types
-
-  @Test
-  void test() {
-    // Do something with expected here
-  }
-}
-```
 
 
 
