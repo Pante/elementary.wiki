@@ -96,6 +96,59 @@ With compile-testing as a foundation, we embarked on a quest to bring Elementary
 
 * Support only JUnit 5. We do not want to support a JUnit 4 equivalent that we do not use.
 
+Our experience working on [Chimera code generation tool](https://github.com/Pante/chimera) told us that tests for annotation processors fell into the classic black-box and white-box testing categories. For small and/or simple annotation processors, it was more efficient to invoke the annotation processor inside a compiler against sample Java source files. As the complexity and size of an annotation processor increases, running the annotation processor against sample files yields diminishing returns. It will be far less tedious to isolate and test the individual logical components. Two different categories with two completely different sets of requirements.
+
+## Box of Fun Things
+Black-box testing annotation processors _can_ be fun. It _doesn't_ have to be a myriad of set-up, tear-down and configuration. Not accordingly to `JavacExtension` at least. For each test, `JavacExtension` compiles a suite of test cases with the given annotation processor(s). The results of the compilation is then funneled to the test method for subsequent assertions. All configuration is handled via annotations with no additional set-up or tear-down required. 
+
+They say seeing is believing so let's get on with the seeing.
+
+Our imaginary annotation processor is fairly straightforward. All it does is check whether an element that is annotated with `@Case` is also a string field. If an element isn't a string or variable, an error message is printed. Since it's _that_ straightforward, just black-box testing our annotation processor is enough.
+```java
+@SupportedAnnotationTypes({"*"})
+class ImaginaryProcessor extends AnnotationProcessor {
+    @Override
+    public boolean process(Set<? extends TypeElement> set, RoundEnvironment round) {
+        var elements = round.getElementsAnnotatedWith(Case.class);
+        for (var element : elements) {
+            if (element instanceof VariableElement)) {
+                var variable = (VariableElement) element;
+                if (!types.isSameType(variable.asType(), types.type(String.class))) {
+                    logger.error(element, "Element is not a string");
+                }
+            } else {
+                logger.error(element, "Element is not a variable");
+            }
+        }
+        return false;
+    }
+}
+```
+
+Testing our imaginary annotation processor isn't too difficult either. All we need to do is to sprinkle a few annotations on the test class, create a the test cases, check the compilation results, and Voila! We're done.
+<pre>
+@ExtendWith(JavacExtension.class)
+@Options("-Werror")
+@Processors({ImaginaryProcessor.class})
+@Classpath("<a href="https://github.com/Pante/elementary/blob/master/elementary/src/test/resources/ValidCase.java">ValidCase.java</a>")
+class ImaginaryTest {
+    @Test
+    void process_string_field(Results results) {
+        assertEquals(0, results.find().errors().count());
+    }
+    
+    @Test
+    @Classpath("<a href="https://github.com/Pante/elementary/blob/master/elementary/src/test/resources/InvalidCase.java">InvalidCase.java</a>")
+    void process_int_field(Results results) {
+        assertEquals(1, results.find().errors().contains("Element is not a string").count());
+    }
+}
+</pre>
+Now let's break down the code snippet. [Compiler flags](https://docs.oracle.com/en/java/javase/11/tools/javac.html#GUID-AEEC9F07-CB49-4E96-8BC7-BCC2C7F725C9) can be specified using the `@Options` annotation. `-Werror` means that all warnings will be treated as errors. Next, the `@Processors` annotation lets us specify which annotation processors we want the compiler to be ran with. No prizes for guessing which annotation processor in this case. After which, the `@Classpath` annotation lets us specify a Java source file on the classpath to be compiled. We can also specify an inline source file using the `@Inline` annotation. Lastly, the `Results` argument for the test methods represent the results of the compilation. The scope of all annotations is tied to the scope of its target. If an annotation is declared on the test class, it will be applied for all test methods in the test class. Likewise, an annotation that is declared on a test method will only be applied for that method.
+
+Not too shabby isn't it? 
+
+## The `ToolsExtension`
 
 
 
@@ -104,9 +157,7 @@ With compile-testing as a foundation, we embarked on a quest to bring Elementary
 
 
 
-
-
-<— old content —>
+## <— old content —>
 
 Ironically, it is the good design of the [`java.compiler`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/module-summary.html) module which rely on an abundance of abstract types that is it's achille's heel. With abstract types, it is difficult to reason about intended behaviour. Since most types are abstract and it is difficult to reason about intended behaviour, it is even more difficult to create proper stubs for said abstract types.
 
@@ -116,13 +167,6 @@ What if I now told you that it didn't have to be so hard? That it _could_ all ha
 
 <-- Older Content -->
 
-
-#### A Brief History
-
-This article details the motivations behind the elementary library. Before delving further into our motivations, we will like to paint the background in which elementary was first conceived. Besides elementary, I also maintain Chimera, a code generation tool for commands in Spigot that precedes elementary by a few years. This code generation tool relies heavily on annotation processing. It contains many different kinds of annotation processors, ranging from those that perform compile-time checks on the structure and signature of annotation values and targets to those that churn out Java code. 
-
-As time drew on and the project grew in size, it became increasingly clear that testing the project was becoming exponentially more difficult and painful to unit test. It deteriorated to the point that I loathed testing the project. I personally remember dreading having to write a unit test for that project due to how tedious and repetitive it was. That wasn't healthy for the project and I. Fortunately, it was that same pain triggered the start of my quest to (hopefully) improve the developer's quality of life working with annotation processors.
-
 #### The problem with annotation processors
 
 Annotation processing is hard to test. Period. This is due to the entire annotation processing environment, i.e. `javax.lang.model.*` being unavailable except during Java compilation. In fact, most of the `javax.lang.model.*` related packages consists exclusively of interfaces with no concrete implementation. On a similar note, should [JEP 119: javax.lang.model Implementation Backed by Core Reflection](https://openjdk.java.net/jeps/119) have been released with JDK 8, this will have had been a non-problem. There does not seem to be much progress but fingers crossed nevertheless.
@@ -130,9 +174,4 @@ Annotation processing is hard to test. Period. This is due to the entire annotat
 Unfortunately, I could not afford to just cross my fingers and wait for the issues to magically resolve themselves. The issues with testing still persisted. From what we gathered, the solutions fell into two categories, either mock/re-implement the entire annotation processing environment or somehow obtain an annotation processing environment outside the bounds of Java compilation. Both had its own hurdles to overcome, but I ultimately elected to smuggle an annotation processing environment outside the Java compiler.
 
 A problem bigger than testing annotation processors is mocking/re-implementing the environment. Until I started using elementary, all the types and elements were manually mocked which was tedious and the exact reason why I started loathing testing in the first place, so that was thrown out of the window pretty quickly. In regards to re-implementing the environment, it boiled down to trust, or a lack thereof. Only a few seemingly unmaintained proof-of-concept re-implementations existed. How can I trust those implementations to behave exactly the same as the actual environment? If anything, having a wrongly re-implemented environment is even worse than none. Furthermore, the specifications behind the behaviour of `javax.lang.model.*` related packages is anything but trivial (it's pretty much the specifications for the Java language). Furthermore, re-implementing the environment is prone to breakage when new language features, i.e records are released. This ruled out mocking/re-implementing the environment.
-
-
-
-
-
 
