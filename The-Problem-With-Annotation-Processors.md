@@ -164,27 +164,19 @@ Let's break down the code snippet.
 * `Results` represent the results of a compilation. We can specify `Results` as a parameter of test methods to obtain the compilation results. In this snippet, `process_string_field(...)` will receive the results for `ValidCase.java` while `process_int_field(...)` will receive the results for both `ValidCase.java` and `InvalidCase.java`.
 
 ## Pandora's Box
-This is where things become really interesting. White-box testing isn't as simple as invoking an annotation processor since the possibilities of what a test is trying to prove is unlimited. In a black-box test, we need only to prove that the compilation results of a known annotation processor agaisnt a fixed number of files matches certain criterias. On the contrary, in a white-box test, we do not know why, what and how a component is being tested. The best we can do is make the annotation processing environment accessible inside the test class.
+This is where things become really interesting. White-box testing isn't as simple as invoking an annotation processor since the possibilities of what a test is trying to prove is unlimited. In a black-box test, we need only to prove that the compilation results of a known annotation processor against a fixed number of files matches certain criterion. On the contrary, in a white-box test, we do not know why, what and how a component is being tested. The best we can do is make the annotation processing environment accessible inside the test class.
 
-_"It can't be that difficult to smuggle an annotation processing environment, compile-testing already does that."_ Well, somewhat. 
+_"It can't be that difficult to let the annotation processing environment be accessible, compile-testing is already providing that."_ We too, initially felt the same way and boy, were we wrong. While compile-testing does provide an annotation processing environment, it is limited to the scope of a test method. Not being able to access said environment outside of method means repetitive and verbose initialization code, and that blows. We couldn't just tweak compile-testing's trick either as it turned out to be completely incompatible with our objective. 
+
+The magic behind compile-testing is actually pretty straightforward. Each test method is intercepted by a [JUnit rule](https://github.com/google/compile-testing/blob/master/src/main/java/com/google/testing/compile/CompilationRule.java) and injected into an annotation processor designed to invoke the test method when processing annotations. Subsequently, the test is executed when the JUnit rule invokes a compiler instance with said annotation processor.
+
+Why this approach couldn't work with class scoped evnironments. difficult due to lifecycle model of junit 5, create environment only when method is intercepted, fields should be intiialized when instance created.
+
+Describe solution to the problem, create a background thread and run compiler on it before creating test instance. Pause execution inside annotation processor until test method finishes executing. 
+
+## 
 
 
+## The Case for Cases
 
-## <— old content —>
-
-Ironically, it is the good design of the [`java.compiler`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/module-summary.html) module which rely on an abundance of abstract types that is it's achille's heel. With abstract types, it is difficult to reason about intended behaviour. Since most types are abstract and it is difficult to reason about intended behaviour, it is even more difficult to create proper stubs for said abstract types.
-
-We can't just _"peek definition"_ inside our IDEs to view the implementation either since there _is no_ implementation. We can view the source code of the compiler, but that alone is tedious enough to put off most people. We can read the language specification to better understand the language model, but I find most people will cry witchcraft and sorcery.
-
-What if I now told you that it didn't have to be so hard? That it _could_ all have been avoided? Emphasis on _could_, if only [JEP 119: javax.lang.model Implementation Backed by Core Reflection](https://openjdk.java.net/jeps/119) had shipped with Java 8 instead of crashing and burning. Great, now I'm annoyed.
-
-<-- Older Content -->
-
-#### The problem with annotation processors
-
-Annotation processing is hard to test. Period. This is due to the entire annotation processing environment, i.e. `javax.lang.model.*` being unavailable except during Java compilation. In fact, most of the `javax.lang.model.*` related packages consists exclusively of interfaces with no concrete implementation. On a similar note, should [JEP 119: javax.lang.model Implementation Backed by Core Reflection](https://openjdk.java.net/jeps/119) have been released with JDK 8, this will have had been a non-problem. There does not seem to be much progress but fingers crossed nevertheless.
-
-Unfortunately, I could not afford to just cross my fingers and wait for the issues to magically resolve themselves. The issues with testing still persisted. From what we gathered, the solutions fell into two categories, either mock/re-implement the entire annotation processing environment or somehow obtain an annotation processing environment outside the bounds of Java compilation. Both had its own hurdles to overcome, but I ultimately elected to smuggle an annotation processing environment outside the Java compiler.
-
-A problem bigger than testing annotation processors is mocking/re-implementing the environment. Until I started using elementary, all the types and elements were manually mocked which was tedious and the exact reason why I started loathing testing in the first place, so that was thrown out of the window pretty quickly. In regards to re-implementing the environment, it boiled down to trust, or a lack thereof. Only a few seemingly unmaintained proof-of-concept re-implementations existed. How can I trust those implementations to behave exactly the same as the actual environment? If anything, having a wrongly re-implemented environment is even worse than none. Furthermore, the specifications behind the behaviour of `javax.lang.model.*` related packages is anything but trivial (it's pretty much the specifications for the Java language). Furthermore, re-implementing the environment is prone to breakage when new language features, i.e records are released. This ruled out mocking/re-implementing the environment.
 
