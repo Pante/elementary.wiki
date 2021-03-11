@@ -166,7 +166,7 @@ Let's break down the code snippet.
 ## Pandora's Box
 This is where things become really interesting. White-box testing isn't as simple as invoking an annotation processor since the possibilities of what a test is trying to prove is unlimited. In a black-box test, we need only to prove that the compilation results of a known annotation processor agaisnt a fixed number of files matches certain criterias. On the contrary, in a white-box test, we do not know why, what and how a component is being tested. The best we can do is make the annotation processing environment accessible inside the test class.
 
-
+_"It can't be that difficult to smuggle an annotation processing environment, compile-testing already does that."_ Well, somewhat. 
 
 
 
