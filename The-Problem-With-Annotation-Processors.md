@@ -125,12 +125,19 @@ class ImaginaryProcessor extends AnnotationProcessor {
 }
 ```
 
-Testing our imaginary annotation processor isn't too difficult either. All we need to do is to sprinkle a few annotations on the test class, create a the test cases, check the compilation results, and Voila! We're done.
-<pre>
+Testing our imaginary annotation processor isn't too difficult either. All we need to do is to sprinkle a few annotations on the test class, create some test cases, check the compilation results, and Voila! We're done.
+```java
+import com.karuslabs.elementary.Results;
+import com.karuslabs.elementary.junit.JavacExtension;
+import com.karuslabs.elementary.junit.annotations.Case;
+import com.karuslabs.elementary.junit.annotations.Classpath;
+import com.karuslabs.elementary.junit.annotations.Options;
+import com.karuslabs.elementary.junit.annotations.Processors;
+
 @ExtendWith(JavacExtension.class)
 @Options("-Werror")
 @Processors({ImaginaryProcessor.class})
-@Classpath("<a href="https://github.com/Pante/elementary/blob/master/elementary/src/test/resources/ValidCase.java">ValidCase.java</a>")
+@Classpath("ValidCase.java")
 class ImaginaryTest {
     @Test
     void process_string_field(Results results) {
@@ -138,19 +145,27 @@ class ImaginaryTest {
     }
     
     @Test
-    @Classpath("<a href="https://github.com/Pante/elementary/blob/master/elementary/src/test/resources/InvalidCase.java">InvalidCase.java</a>")
+    @Classpath("InvalidCase.java")
     void process_int_field(Results results) {
         assertEquals(1, results.find().errors().contains("Element is not a string").count());
     }
 }
-</pre>
-Now let's break down the code snippet. [Compiler flags](https://docs.oracle.com/en/java/javase/11/tools/javac.html#GUID-AEEC9F07-CB49-4E96-8BC7-BCC2C7F725C9) can be specified using the `@Options` annotation. `-Werror` means that all warnings will be treated as errors. Next, the `@Processors` annotation lets us specify which annotation processors we want the compiler to be ran with. No prizes for guessing which annotation processor in this case. After which, the `@Classpath` annotation lets us specify a Java source file on the classpath to be compiled. We can also specify an inline source file using the `@Inline` annotation. Lastly, the `Results` argument for the test methods represent the results of the compilation. The scope of all annotations is tied to the scope of its target. If an annotation is declared on the test class, it will be applied for all test methods in the test class. Likewise, an annotation that is declared on a test method will only be applied for that method.
+```
+Let's break down the code snippet.
 
-Not too shabby isn't it? 
+* By annotating the test class with `@Options`, we can specify the [compiler flags](https://docs.oracle.com/en/java/javase/11/tools/javac.html) used when compiling the test cases. In this snippet, `-Werror` indicates that all warnings will be treated as errors.
 
-## The `ToolsExtension`
+* To specify which annotation processor(s) is to be invoked with the compiler, we can annotate the test class with `@Processors`. No prizes for correctly guessing which annotation processor in this snippet.
 
+* Test cases can be included for compilation by annotating the test class with either `@Classpath` or `@Inline`. Java source files on the classpath can be included using `@Classpath` while strings inside `@Inline` can be transformed into an inline source file for compilation. In this snippet, both [`ValidCase.java`](https://github.com/Pante/elementary/blob/master/elementary/src/test/resources/ValidCase.java) and [`InvalidCase.java`](https://github.com/Pante/elementary/blob/master/elementary/src/test/resources/InvalidCase.java) is included for compilation.
 
+* An annotation's scope is tied to its target's scope. If a test class is annotated, the annotation will be applied for all test methods in that class. On the same note, an annotation on a test method will only be applied on said method.
+
+* `Results` represent the results of a compilation. We can specify `Results` as a parameter of test methods to obtain the compilation results. In this snippet, `process_string_field(...)` will receive the results for `ValidCase.java` while `process_int_field(...)` will receive the results for both `ValidCase.java` and `InvalidCase.java`.
+
+## Pandora's Box
+
+WIP
 
 
 
