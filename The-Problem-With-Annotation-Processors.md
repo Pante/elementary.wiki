@@ -164,9 +164,7 @@ Let's break down the code snippet.
 * `Results` represent the results of a compilation. We can specify `Results` as a parameter of test methods to obtain the compilation results. In this snippet, `process_string_field(...)` will receive the results for `ValidCase.java` while `process_int_field(...)` will receive the results for both `ValidCase.java` and `InvalidCase.java`.
 
 ## Pandora's Box
-
-WIP
-
+This is where things become really interesting. White-box testing isn't as simple as invoking an annotation processor since the possibilities of what a test is trying to prove is unlimited. In a black-box test, we need only to prove that the compilation results of a known annotation processor agaisnt a fixed number of files matches certain criterias. On the contrary, in a white-box test, we do not know why, what and how a component is being tested. The best we can do is make the annotation processing environment accessible inside the test class.
 
 
 
