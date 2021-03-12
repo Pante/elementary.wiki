@@ -175,7 +175,7 @@ The secret sauce behind compile-testing is actually pretty straightforward. Each
 A great deal of time spent at the drawing board later, we succeeded in creating the `ToolsExtension`. This extension exploited the fact that a test instance only needed access to an annotation processing environment. Tests didn't need to be executed inside an annotation processor. Once we established that, our trick was run a compiler with a blocking annotation processor on a daemon thread before each test instance was created. With compilation suspended inside the processor, the environment is made accessible to the test instance on the main thread. Only after all tests has been executed does compilation resume.
 
 _Here's a poorly drawn MS Paint diagram illustrating the entire process:_
-<!-- Insert poorly drawn diagram --> 
+![Dank Diagram](https://imgur.com/82ot7da.png)
 
 Let's pretend that as a result of the imaginary processor we described in [Box of Fun Things](#box-of-fun-things) having grown in scope and size, was refactored into multiple components, one of which checks if an element is a string variable like the original annotation processor.
 ```java
@@ -241,7 +241,7 @@ Let's break down the code snippet:
 
 * The annotation processing environment can be accessed via either the `Tools` class or dependency injection into the test class's constructor or test methods. In this case, we access the current `TypeMirrors` using the static method on `Tools`.
 
-* An in-depth explanation for both `@Case` and `Cases` will be provided in the following section. For now, it's just mechanism used to demarcate and retrieve elements in compiled files. 
+* An in-depth explanation for both `@Case` and `Cases` will be provided in the following section. For now, it's just the mechanism used to demarcate and retrieve elements in compiled files. 
 
 ## The Case for Cases
 
