@@ -78,7 +78,7 @@ While trawling the web, I discovered Google's [compile-testing](https://github.c
 ```java
 class SomeTest {
   @Rule CompilationRule rule = new CompilationRule();
-  Types types = rule.getTypes(); // Throws an exception even though it the method can be called
+  Types types = rule.getTypes(); // Throws an exception when the method can be called
 
   @Test
   void test() {
@@ -166,16 +166,82 @@ Let's break down the code snippet.
 ## Pandora's Box
 This is where things become really interesting. White-box testing isn't as simple as invoking an annotation processor since the possibilities of what a test is trying to prove is unlimited. In a black-box test, we need only to prove that the compilation results of a known annotation processor against a fixed number of files matches certain criterion. On the contrary, in a white-box test, we do not know why, what and how a component is being tested. The best we can do is make the annotation processing environment accessible inside the test class.
 
-_"It can't be that difficult to let the annotation processing environment be accessible, compile-testing already does that."_ We too, initially felt the same way and boy, were we wrong. While compile-testing does provide an annotation processing environment, it is limited to the scope of a test method. Not being able to access said environment outside of method means repetitive and verbose initialization code, which blows. We couldn't just tweak compile-testing's trick either as it turned out to be completely incompatible with our objective. 
+> _"It can't be that difficult to allow class scoped annotation processing environments, compile-testing already does that."_ 
 
-The magic behind compile-testing is actually pretty straightforward. Each test method is intercepted by a [JUnit rule](https://github.com/google/compile-testing/blob/master/src/main/java/com/google/testing/compile/CompilationRule.java) and injected into an annotation processor designed to invoke the test method when processing annotations. Subsequently, the test is executed when the JUnit rule runs a compiler with said annotation processor.
+We too, initially felt the same way and boy, were we wrong. While compile-testing does provide an annotation processing environment, it is limited to the scope of a test method. Not being able to access said environment outside of methods means repetitive and verbose initialization code, which blows. Sadly, we couldn't just tweak compile-testing's trick either as it was found to be incompatible with our objective.
 
-Why this approach couldn't work with class scoped evnironments. difficult due to lifecycle model of junit 5, create environment only when method is intercepted, fields should be intiialized when instance created.
+The secret sauce behind compile-testing is actually pretty straightforward. Each test method is intercepted by a [JUnit rule](https://github.com/google/compile-testing/blob/master/src/main/java/com/google/testing/compile/CompilationRule.java) and wrapped in an annotation processor that invokes the method during processing. The test is subsequently executed inside a compiler that the JUnit rule invokes. Unfortunately, in this technique, an annotation processing environment is available only when a test method. It isn't possible to tweak the technique to intercept the creation of a test instance and inject the test instance inside an annotation processor either due to the constraints of the JUnit lifecycle. 
 
-Describe solution to the problem, create a background thread and run compiler on it before creating test instance. Pause execution inside annotation processor until test method finishes executing. 
+A great deal of time spent at the drawing board later, we succeeded in creating the `ToolsExtension`. This extension exploited the fact that a test instance only needed access to an annotation processing environment. Tests didn't need to be executed inside an annotation processor. Once we established that, our trick was run a compiler with a blocking annotation processor on a daemon thread before each test instance was created. With compilation suspended inside the processor, the environment is made accessible to the test instance on the main thread. Only after all tests has been executed does compilation resume.
 
-## 
+_Here's a poorly drawn MS Paint diagram illustrating the entire process:_
+<!-- Insert poorly drawn diagram --> 
 
+Let's pretend that as a result of the imaginary processor we described in [Box of Fun Things](#box-of-fun-things) having grown in scope and size, was refactored into multiple components, one of which checks if an element is a string variable like the original annotation processor.
+```java
+class Lint {
+    
+    final TypeMirrors types;
+    final TypeMirror expectedType;
+    
+    Lint(TypeMirrors types) {
+        this.types = types;
+        this.expectedType = types.type(String.class);
+    }
+    
+    public boolean lint(Element element) {
+        if (!(element instanceof VariableElement)) {
+            return false;
+        }
+        
+        var variable = (VariableElement) element;
+        return types.isSameType(expectedType, variable.asType());
+    }
+    
+}
+```
+
+Using the `ToolsExtension` to test the annotation processor yields the following code snippet:
+```java
+import com.karuslabs.elementary.junit.Cases;
+import com.karuslabs.elementary.junit.Tools;
+import com.karuslabs.elementary.junit.ToolsExtension;
+import com.karuslabs.elementary.junit.annotations.Inline;
+import com.karuslabs.utilitary.type.TypeMirrors;
+
+@ExtendWith(ToolsExtension.class)
+@Inline(name = "Samples", source = {
+"import com.karuslabs.elementary.junit.annotations.Case;",
+"",
+"class Samples {",
+"  @Case(\"first\") String first;",
+"  @Case String second() { return \"\";}",
+"}"})
+class ToolsExtensionExampleTest {
+    
+    Lint lint = new Lint(Tools.typeMirrors());
+    
+    @Test
+    void lint_string_variable(Cases cases) {
+        var first = cases.one("first");
+        assertTrue(lint.lint(first));
+    }
+    
+    @Test
+    void lint_method_that_returns_string(Cases cases) {
+        var second = cases.get(1);
+        assertFalse(lint.lint(second));
+    }
+    
+}
+```
+
+Let's break down the code snippet:
+* By annotating the class with `@Inline` we can specify a inline Java source file which `ToolsExtension` includes for compilation.
+
+* The annotation processing environment can be accessed via either the `Tools` class or dependency injection into the test class's constructor or test methods. In this case, we access the current `TypeMirrors` using the static method on `Tools`.
+
+* An in-depth explanation for both `@Case` and `Cases` will be provided in the following section. For now, it's just mechanism used to demarcate and retrieve elements in compiled files. 
 
 ## The Case for Cases
 
