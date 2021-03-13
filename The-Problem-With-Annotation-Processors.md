@@ -245,9 +245,11 @@ Let's break down the code snippet:
 
 ## The Case for Cases
 
-Final piece in the puzzle, ...
+With the completion of `ToolsExtension`, we have succeeded in our journey to smuggle an annotation processing environment out of the compiler. Yet one final piece in the puzzle still remains. What do we test our components against? The obvious answer may be 'Element`s. But how do we create those `Element`s? Sadly, there's isn't a straightforward solution. The `jdk.compiler` module doesn't provide a way to create `Element`s. Mocking an `Element` is possible but not developer-friendly. Not only is the initialization verbose, unwieldy and convoluted, it is also difficult to guarantee that the mocked element's behaviour matches its actual counterpart.
 
-Talk about difficulty in manually creating test case elements, as equally tiring as manually mocking. Almost same amount of initialisation.
+We couldn't look to compile-testing for guidance since it didn't provide anything like that either.
+
+
 
 Compile testing doesn’t include utility to access round environment. No way to easily to find and grab annotated elements.
 
