@@ -245,9 +245,7 @@ Let's break down the code snippet:
 
 ## The Case for Cases
 
-With the completion of `ToolsExtension`, we have succeeded in our journey to smuggle an annotation processing environment out of the compiler. Yet one final piece in the puzzle still remains. What do we test our components against? The obvious answer may be 'Element`s. But how do we create those `Element`s? Sadly, there's isn't a straightforward solution. The `jdk.compiler` module doesn't provide a way to create `Element`s. Mocking an `Element` is possible but not developer-friendly. Not only is the initialization verbose, unwieldy and convoluted, it is also difficult to guarantee that the mocked element's behaviour matches its actual counterpart.
-
-We couldn't look to compile-testing for guidance since it didn't provide anything like that either.
+With the completion of `ToolsExtension`, we have succeeded in our journey to smuggle an annotation processing environment out of the compiler. Yet one final piece in the puzzle still remains. What do we test our components against? The obvious answer may be `Element`s. But how do we create those `Element`s? Sadly, there isn't a straightforward solution. The `jdk.compiler` module doesn't provide a way to create `Element`s. Mocking an `Element` is possible but not developer-friendly. Not only is the initialization verbose, unwieldy and convoluted, it is also difficult to guarantee that the mocked element's behaviour matches its actual counterpart. We couldn't look to compile-testing for guidance since it didn't provide anything like that either.
 
 
 
