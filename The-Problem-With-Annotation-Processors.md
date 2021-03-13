@@ -177,7 +177,7 @@ A great deal of time spent at the drawing board later, we succeeded in creating 
 _Here's a poorly drawn MS Paint diagram illustrating the entire process:_
 ![Dank Diagram](https://imgur.com/82ot7da.png)
 
-Let's pretend that as a result of the imaginary processor we described in [Box of Fun Things](#box-of-fun-things) having grown in scope and size, was refactored into multiple components, one of which checks if an element is a string variable like the original annotation processor.
+Let's pretend that as a result of the imaginary processor we described in [Box of Fun Things](#box-of-fun-things) having grown in scope and size, it was refactored into multiple components, one of which checks if an element is a string variable like the original annotation processor.
 ```java
 class Lint {
     
@@ -241,8 +241,30 @@ Let's break down the code snippet:
 
 * The annotation processing environment can be accessed via either the `Tools` class or dependency injection into the test class's constructor or test methods. In this case, we access the current `TypeMirrors` using the static method on `Tools`.
 
-* An in-depth explanation for both `@Case` and `Cases` will be provided in the following section. For now, it's just the mechanism used to demarcate and retrieve elements in compiled files. 
+* An in-depth explanation for both `@Case` and `Cases` will be provided in the following section. For now, it's just the mechanism used to find elements in compiled files. 
 
 ## The Case for Cases
 
+Final piece in the puzzle, ...
+
+Talk about difficulty in manually creating test case elements, as equally tiring as manually mocking. Almost same amount of initialisation.
+
+Compile testing doesn’t include utility to access round environment. No way to easily to find and grab annotated elements.
+
+What if we had a way to grab elements? Easier to understand and faster to write idiomatic code rather than tinkering with elements directly.
+
+Grabbing all annotations difficult to design search class around. Specialised annotation. API will have less constraints, result in overall better design. Case in point, case labels. Multiple same annotations. Still provide access to round environment.
+
+Talk about previous example
+<— insert previous code sample —>
+
+@Case to annotate our test cases. Can contain additional label
+
+Inject cases to find annotations, can also be accessed using Tools
+
+## Other alternatives
+
+## Waiting
+
+## Mock/re-implement
 
