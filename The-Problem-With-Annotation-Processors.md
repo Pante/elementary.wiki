@@ -268,3 +268,5 @@ Inject cases to find annotations, can also be accessed using Tools
 
 ## Mock/re-implement
 
+## Final thoughts
+
