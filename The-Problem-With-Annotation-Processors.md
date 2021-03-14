@@ -5,7 +5,7 @@ No doubt, problems with annotation processing _do_ exist, but so _do_ solutions 
 ## What's this Annotation Processing Thingamajig?
 For the uninitiated, an annotation processor is similar to a compiler plug-in. Like it's namesake, it can be called by the compiler to _process_ annotations, i.e. `@Nullable` during compilation. Said _process_ covers an extremely broad and vague expanse. Everything from simple value validation to a full-blown pluggable type system like the [checker-framework](https://github.com/typetools/checker-framework). Your simple `@Builder` annotation builder to full-blown dependency injection via code generation like [Dagger](https://github.com/google/dagger). 
 
-Post Java 9, it resides inside the [`java.compiler`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/module-summary.html) module. Inside an annotation processor lies the fabled domain of [`Element`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/element/package-summary.html)s and [`TypeMirror`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/type/package-summary.html)s; counterparts to the reflection framework found in Javaland. `Element`s represent syntactical constructs such as methods, arrays etc. while `TypeMirror`s represent, well, types such as reference types (classes) and primitives but I digress.
+Post Java 9, it resides inside the [`java.compiler`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/module-summary.html) module. Inside an annotation processor lies the fabled domain of [`Element`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/element/package-summary.html)s and [`TypeMirror`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/type/package-summary.html)s; an Abstract Syntax Tree (AST) representation of the Java language and counterparts to the reflection framework found in Javaland. `Element`s represent syntactical constructs such as methods, arrays etc. while `TypeMirror`s represent, well, types such as reference types (classes) and primitives but I digress.
 
 ## Why So Difficult?
 So what makes testing annotation processing so difficult? In my opinion, everything about the annotation processing environment. I’m not claiming that the environment is some evil grotesque being, it’s actually surprisingly well-designed. The problem lies squarely with the unavailability of the environment outside the compiler. Without an environment, testing an annotation processor is a lost cause.
@@ -244,25 +244,51 @@ Let's break down the code snippet:
 * An in-depth explanation for both `@Case` and `Cases` will be provided in the following section. For now, it's just the mechanism used to find elements in compiled files. 
 
 ## The Case for Cases
+With the completion of `ToolsExtension`, we succeeded in our quest to smuggle an annotation processing environment out of the compiler. Yet one final piece in the puzzle still remains. How do we create those elements to test our code against? The `jdk.compiler` module doesn't provide a way to create elements. While mocking an `Element` is possible it is far from developer-friendly. Not only is the initialization verbose, unwieldy and convoluted, it is also difficult to guarantee that the mocked element's behaviour matches its actual counterpart. We can't look to compile=testing for guidance either since it doesn't provide anything like that.
 
-With the completion of `ToolsExtension`, we have succeeded in our journey to smuggle an annotation processing environment out of the compiler. Yet one final piece in the puzzle still remains. What do we test our components against? The obvious answer may be `Element`s. But how do we create those `Element`s? Sadly, there isn't a straightforward solution. The `jdk.compiler` module doesn't provide a way to create `Element`s. Mocking an `Element` is possible but not developer-friendly. Not only is the initialization verbose, unwieldy and convoluted, it is also difficult to guarantee that the mocked element's behaviour matches its actual counterpart. We couldn't look to compile-testing for guidance since it didn't provide anything like that either.
+After much headache, we managed to find the missing piece. Let's have the compiler transform our test cases written in idiomatic Java into elements for us. That way, we avoid the mess surrounding the initialization of elements and the resultant code is far easier to understand. To achieve that, we required some way to fetch elements from the compiler. After further refinement of the concept, we eventually developed the `Cases` class and corresponding `@Case` annotation.
 
+Returning to our code snippet from [Pandora's Box](#pandora's-box), let's analyze it in greater detail.
 
+* By annotating a test case with `@Case` inside a Java source file, we can fetch it's corresponding element from `Cases`. A `@Case` may also contain a label to simplify retrieval.
 
-Compile testing doesn’t include utility to access round environment. No way to easily to find and grab annotated elements.
+* Through `Cases`, we can fetch elements by either the label or index of the case. We can obtain an instance of `Cases` via `Tools.cases()` or like in this code snippet, through dependency injection. 
 
-What if we had a way to grab elements? Easier to understand and faster to write idiomatic code rather than tinkering with elements directly.
+```java
+import com.karuslabs.elementary.junit.Cases;
+import com.karuslabs.elementary.junit.Tools;
+import com.karuslabs.elementary.junit.ToolsExtension;
+import com.karuslabs.elementary.junit.annotations.Inline;
+import com.karuslabs.utilitary.type.TypeMirrors;
 
-Grabbing all annotations difficult to design search class around. Specialised annotation. API will have less constraints, result in overall better design. Case in point, case labels. Multiple same annotations. Still provide access to round environment.
+@ExtendWith(ToolsExtension.class)
+@Inline(name = "Samples", source = {
+"import com.karuslabs.elementary.junit.annotations.Case;",
+"",
+"class Samples {",
+"  @Case(\"first\") String first;",
+"  @Case String second() { return \"\";}",
+"}"})
+class ToolsExtensionExampleTest {
+    
+    Lint lint = new Lint(Tools.typeMirrors());
+    
+    @Test
+    void lint_string_variable(Cases cases) {
+        var first = cases.one("first");
+        assertTrue(lint.lint(first));
+    }
+    
+    @Test
+    void lint_method_that_returns_string(Cases cases) {
+        var second = cases.get(1);
+        assertFalse(lint.lint(second));
+    }
+    
+}
+```
 
-Talk about previous example
-<— insert previous code sample —>
-
-@Case to annotate our test cases. Can contain additional label
-
-Inject cases to find annotations, can also be accessed using Tools
-
-## Other alternatives
+## Idea Graveyard
 
 ## Waiting
 
