@@ -3,7 +3,7 @@
   <li><a href = "https://github.com/Pante/elementary/wiki/faq">FAQ</a>
     <li>Elementary
     <ul>
-      <li><a href = "https://github.com/Pante/elementary/wiki/the-problem-with-annotation-processorsy%3F">The Problem With Annotation Processors</a>
+      <li><a href = "https://github.com/Pante/elementary/wiki/the-problem-with-annotation-processors">The Problem With Annotation Processors</a>
       <li><a href = "https://github.com/Pante/elementary/wiki/using-elementary">Getting Started</a>
     </ul>
     </li>
