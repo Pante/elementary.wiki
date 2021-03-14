@@ -295,12 +295,26 @@ class ToolsExtensionExampleTest {
 
 
 ## Idea Graveyard
+As mentioned at the beginning of this article, we explored a few other avenues which eventually led to dead-ends. We thought them to be interesting enough to discuss in the following sections. Most of them ended up getting shelved due to the impracticality and unacceptable trade-offs for the solution.
 
+Not testing annotation processors goes without saying to be a terrible choice. Just because testing them is difficult doesn't give us the liberty of skipping that. The problems will only worsen over time if we choose to take the easy route out. Furthermore, most annotation processors usually do code generation and static type analysis. Both of which are extremely difficult to troubleshoot.
 
+> _"Good things come to those wait. But better things come to those who work for it."_
 
-## Waiting
+Had [JEP 119: javax.lang.model Implementation Backed by Core Reflection](https://openjdk.java.net/jeps/119) been shipped with JDK 8, I highly doubt elementary would have even been conceived. It solved the issue with accessing an annotation processing environment outside of a compiler by providing a standard implementation. Sadly, it was shelved and future efforts seems to have stalled. A wait and see approach to unit testing annotation processors would thus be unfeasible as there isn't anything to wait on.
 
-## Mock/re-implement
+A problem more difficult than testing annotation processing is trying to mock/re-implement the annotation processing environment. Since elements represent an AST for the Java language, we need to be intimate with the language specification to guarantee that the behaviour of mocked/re-implemented elements do not deviate from the original. This honestly makes testing annotation processors seem like a Disney fairy-tale, we don't want to touch that even with a ten-foot pole. A few existing re-implementations do exist but seem to have been long-abandoned for years. In the end, it boils down to the troubles outweighing the benefits that led us to abandon this avenue. 
 
-## Final thoughts
+## Final Thoughts
+
+We've reached the end of our journey to simplify the testing of annotation processors. Looking back, it has been an absolute blast working on the project. How adopted this project is still remains to be seen. But if anything, I hope that this article encouraged you start playing around with annotation processors. 
+
+In summary, Elementary introduces:
+* The `JavacExtension` for black-box testing and testing of simple annotation processors.
+* A class-scoped annotation processing environment for test classes annotated with `ToolsExtension`.
+* Utilities for fetching elements from the compiler to the test class
+
+That said, this is only beginning of yet another journey. A journey that I am hopeful will bring many new feature and improvements to elementary in the time to come. 
+
+Frankly, I didn't really know what to include in this blog when I was writing it. Looking back, it (in my opinion) seems to have turned out okay. Maybe I'll write more such blogs detailing the thought process behind a project. Until then, happy coding!
 
