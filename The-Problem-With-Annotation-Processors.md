@@ -248,11 +248,10 @@ With the completion of `ToolsExtension`, we succeeded in our quest to smuggle an
 
 After much headache, we managed to find the missing piece. Let's have the compiler transform our test cases written in idiomatic Java into elements for us. That way, we avoid the mess surrounding the initialization of elements and the resultant code is far easier to understand. To achieve that, we required some way to fetch elements from the compiler. After further refinement of the concept, we eventually developed the `Cases` class and corresponding `@Case` annotation.
 
-Returning to our code snippet from [Pandora's Box](#pandora's-box), let's analyze it in greater detail.
+Returning to our code snippet from [Pandora's Box](#pandoras-box), let's analyze it in greater detail.
 
-* By annotating a test case with `@Case` inside a Java source file, we can fetch it's corresponding element from `Cases`. A `@Case` may also contain a label to simplify retrieval.
-
-* Through `Cases`, we can fetch elements by either the label or index of the case. We can obtain an instance of `Cases` via `Tools.cases()` or like in this code snippet, through dependency injection. 
+<details>
+    <summary>Pandora's Box Code Snippet:</summary>
 
 ```java
 import com.karuslabs.elementary.junit.Cases;
@@ -288,7 +287,16 @@ class ToolsExtensionExampleTest {
 }
 ```
 
+</details>
+
+* By annotating a test case with `@Case` inside a Java source file, we can fetch it's corresponding element from `Cases`. A `@Case` may also contain a label to simplify retrieval.
+
+* Through `Cases`, we can fetch elements by either the label or index of the case. We can obtain an instance of `Cases` via `Tools.cases()` or like in this code snippet, through dependency injection. 
+
+
 ## Idea Graveyard
+
+
 
 ## Waiting
 
