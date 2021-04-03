@@ -8,10 +8,37 @@ Do join [Karus Labs' discord](https://discord.gg/eBDVT2guwV) if you require any 
 
 At the heart of Elementary is the standalone compiler upon which everything else is built, including the `JavacExtension` and `ToolsExtension` JUnit extensions. Configuration of said extensions is done through annotations on the test classes and methods. In the interest of keeping things short and sweet, we shall skim over the standalone compiler since it is seldom used barring a few advanced cases. Most will find the higher-level `JavacExtension` and `ToolsExtension` more pleasant to use anyways.
 
+### Downloading Elementary
+Elementary is available as a maven artifact.
+
+[![releases-maven](https://img.shields.io/maven-metadata/v/https/repo.karuslabs.com/repository/elementary-releases/com/karuslabs/elementary/maven-metadata.xml.svg)](https://repo.karuslabs.com/service/rest/repository/browse/elementary-releases/com/karuslabs/elementary/)
+[![snapshots-maven](https://img.shields.io/maven-metadata/v/https/repo.karuslabs.com/repository/elementary-snapshots/com/karuslabs/elementary/maven-metadata.xml.svg)](https://repo.karuslabs.com/service/rest/repository/browse/elementary-snapshots/com/karuslabs/elementary/)
+
+```xml
+<repository>
+  <id>elementary-releases</id>
+  <url>https://repo.karuslabs.com/repository/elementary-releases/</url>
+</repository>
+
+<!-- Requires JUnit 5.7.1 & above -->
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter-api</artifactId>
+    <version>5.7.1</version>
+    <scope>test</scope>
+</dependency>
+
+<dependency>
+    <groupId>com.karuslabs</groupId>
+    <artifactId>elementary</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
 ## The `JavacExtension`
 For each test, `JavacExtension` compiles a suite of test files with the given annotation processor(s). The results of the compilation are then funneled to the test method for subsequent assertions. All configuration is handled via annotations with no additional set-up or tear-down required.
 
-We recommend using the `JavacExtension` in the following scenerios:
+We recommend using the `JavacExtension` in the following scenarios:
 * Black-box testing an annotation processor
 * Testing the results of a compilation
 * Testing an extremely simple annotation processor
@@ -85,5 +112,97 @@ Let’s break down the code snippet.
 
 
 ## The `ToolsExtension`
+A Java compiler with a blocking annotation processor is invoked on a daemon thread each time an instance of a test class is created. During which, compilation is halted and the annotation processing environment made available to the test. In addition, test cases can be written in plain old Java and its `Element` representation subsequently retrieved in a test. Similar to `JavacExtension`, all configuration is handled through annotations. 
+
+We recommend using `ToolsExtenion` in the following circumstances:
+* White-box testing an annotation processor
+* Testing individual components of an annotation processor
+* Testing an annotation processor against multiple complex test cases
+* Requiring access to the annotation processing environment
+
+A typical usage of the `ToolsExtension` will look similar to the following:
+```java
+import com.karuslabs.elementary.junit.Cases;
+import com.karuslabs.elementary.junit.Tools;
+import com.karuslabs.elementary.junit.ToolsExtension;
+import com.karuslabs.elementary.junit.annotations.Case;
+import com.karuslabs.elementary.junit.annotations.Inline;
+import com.karuslabs.elementary.junit.annotations.Introspect;
+import com.karuslabs.utilitary.type.TypeMirrors;
+
+@ExtendWith(ToolsExtension.class)
+@Introspect
+@Inline(name = "Samples", source = {
+"import com.karuslabs.elementary.junit.annotations.Case;",
+"",
+"class Samples {",
+"  @Case(\"first\") String first;",
+"}"})
+class ToolsExtensionExampleTest {
+
+    Lint lint = new Lint(Tools.typeMirrors());
+    
+    @Test
+    void lint_string_variable(Cases cases) {
+        var first = cases.one("first");
+        assertTrue(lint.lint(first));
+    }
+    
+    @Test
+    void lint_method_that_returns_string(Cases cases) {
+        var second = cases.get(1);
+        assertFalse(lint.lint(second));
+    }
+
+    @Case String second() { return "";}
+    
+}
+
+class Lint {
+    
+    final TypeMirrors types;
+    final TypeMirror expectedType;
+    
+    Lint(TypeMirrors types) {
+        this.types = types;
+        this.expectedType = types.type(String.class);
+    }
+    
+    public boolean lint(Element element) {
+        if (!(element instanceof VariableElement)) {
+            return false;
+        }
+        
+        var variable = (VariableElement) element;
+        return types.isSameType(expectedType, variable.asType());
+    }
+    
+}
+```
+Let’s break down the code snippet:
+* Annotating the class with `@Introspect` includes the test file for compilation. The annotated test class must also be extended with `ToolsExtension`. An additional name must be specified in the annotation if the annotated class and file is differently named.
+
+* By annotating the class with `@Inline` we can specify a inline Java source file which `ToolsExtension` includes for compilation.
+
+* The annotation processing environment can be accessed via either the `Tools` class or dependency injection into the test class's constructor or test methods.
+
+* By annotating a test case with `@Case` inside a Java source file, we can fetch it's corresponding element from Cases. A `@Case` may also contain a label to simplify retrieval. This can be used in conjunction with `@Introspect` to declare test cases in the test file.
+
+* Through `Cases`, we can fetch elements by either the label or index of the case. We can obtain an instance of `Cases `via `Tools.cases()` or through dependency injection.
 
 ### Supported Annotations
+| Annotation | Description |
+| ---------- | ----------- |
+| `@Case` | Denotes that the annotated target is a test case that can be retrieved by `Cases`. |
+| `@Classpath` | Denotes a class on the current classpath to be included for compilation. Directories are separated by `.`. |
+| `@Inline` | A string representation of a class to be included for compilation. |
+| `@Introspect` | Includes the test file for compilation. The annotated test class must also be extended with `ToolsExtension`. An additional name must be specified in the annotation if the annotated class and file is differently named. **May require additional configuration, please see [`@Introspect` Configuration](https://github.com/Pante/elementary/wiki/@Introspect-Configuration).** |
+| `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. |
+
+## Appendix
+
+#### Javadocs
+[![javadoc](https://img.shields.io/badge/javadoc-latest-brightgreen.svg)](https://repo.karuslabs.com/repository/elementary/latest/elementary/apidocs/index.html)
+
+#### Parallel tests
+Elementary does not support parallel testing (at the moment).
