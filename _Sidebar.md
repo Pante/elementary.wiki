@@ -1,6 +1,5 @@
 <ul>
   <li><a href = "https://github.com/Pante/elementary/wiki">Home</a>
-  <li><a href = "https://github.com/Pante/elementary/wiki/faq">FAQ</a>
     <li>Elementary
     <ul>
       <li><a href = "https://dzone.com/articles/the-problem-with-annotation-processors">The Problem With Annotation Processors</a>
