@@ -102,13 +102,13 @@ Let’s break down the code snippet.
 * Results represent the results of a compilation. We can specify Results as a parameter of test methods to obtain the compilation results. In this snippet, `process_string_field(...)` will receive the results for `ValidCase` while `process_int_field(...)` will receive the results for both `ValidCase` and `InvalidCase`.
 
 ### Supported Annotations
-| Annotation | Description |
-| ---------- | ----------- |
-| `@Classpath` | Denotes a class on the current classpath to be included for compilation. Directories are separated by `.`. |
-| `@Inline` | A string representation of a class to be included for compilation. |
-| `@Options` | Represents the compiler flags to be used during compilation. |
-| `@Processors` | The annotation processors to be applied during compilation. |
-| `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. |
+| Annotation | Description | Target |
+| ---------- | ----------- | ------ |
+| `@Classpath` | Denotes a class on the current classpath to be included for compilation. Directories are separated by `.`. | Test class/method |
+| `@Inline` | A string representation of a class to be included for compilation. | Test class/method |
+| `@Options` | Represents the compiler flags to be used during compilation. | Test class/method |
+| `@Processors` | The annotation processors to be applied during compilation. | Test class/method |
+| `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. | Test class/method |
 
 
 ## The `ToolsExtension`
@@ -191,13 +191,13 @@ Let’s break down the code snippet:
 * Through `Cases`, we can fetch elements by either the label or index of the case. We can obtain an instance of `Cases `via `Tools.cases()` or through dependency injection.
 
 ### Supported Annotations
-| Annotation | Description |
-| ---------- | ----------- |
-| `@Case` | Denotes that the annotated target is a test case that can be retrieved by `Cases`. |
-| `@Classpath` | Denotes a class on the current classpath to be included for compilation. Directories are separated by `.`. |
-| `@Inline` | A string representation of a class to be included for compilation. |
-| `@Introspect` | Includes the test file for compilation. The annotated test class must also be extended with `ToolsExtension`. An additional name must be specified in the annotation if the annotated class and file is differently named. **May require additional configuration, please see [`@Introspect` Configuration](https://github.com/Pante/elementary/wiki/@Introspect-Configuration).** |
-| `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. |
+| Annotation | Description | Target |
+| ---------- | ----------- | ------ |
+| `@Case` | Denotes that the annotated target is a test case that can be retrieved by `Cases`. | Any test case |
+| `@Classpath` | Denotes a class on the current classpath to be included for compilation. Directories are separated by `.`. | Test class/method |
+| `@Inline` | A string representation of a class to be included for compilation. | Test class/method |
+| `@Introspect` | Includes the test file for compilation. The annotated test class must also be extended with `ToolsExtension`. An additional name must be specified in the annotation if the annotated class and file is differently named. **May require additional configuration, please see [`@Introspect` Configuration](https://github.com/Pante/elementary/wiki/@Introspect-Configuration).** | Test class/method |
+| `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. | Test class/method |
 
 ## Appendix
 
