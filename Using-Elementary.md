@@ -4,6 +4,8 @@ Tests are required to be compiled against Java 11 although the classes under tes
 
 Do join [Karus Labs' discord](https://discord.gg/eBDVT2guwV) if you require any assistance.
 
+This article details _how to use Elementary_, if you are interested in _how Elementary works_, please read [The Problem With Annotation Processors](https://dzone.com/articles/the-problem-with-annotation-processors).
+
 ## A Brief Tour of Elementary
 
 At the heart of Elementary is the standalone compiler upon which everything else is built, including the `JavacExtension` and `ToolsExtension` JUnit extensions. Configuration of said extensions is done through annotations on the test classes and methods. In the interest of keeping things short and sweet, we shall skim over the standalone compiler since it is seldom used barring a few advanced cases. Most will find the higher-level `JavacExtension` and `ToolsExtension` more pleasant to use anyways.
