@@ -196,10 +196,10 @@ Let’s break down the code snippet:
 | Annotation | Description | Target |
 | ---------- | ----------- | ------ |
 | `@Case` | Denotes that the annotated target is a test case that can be retrieved by `Cases`. | Any test case |
-| `@Classpath` | Denotes a class on the current classpath to be included for compilation. Directories are separated by `.`. | Test class/method |
-| `@Inline` | A string representation of a class to be included for compilation. | Test class/method |
-| `@Introspect` | Includes the test file for compilation. The annotated test class must also be extended with `ToolsExtension`. An additional name must be specified in the annotation if the annotated class and file is differently named. **May require additional configuration, please see [`@Introspect` Configuration](https://github.com/Pante/elementary/wiki/@Introspect-Configuration).** | Test class/method |
-| `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. | Test class/method |
+| `@Classpath` | Denotes a class on the current classpath to be included for compilation. Directories are separated by `.`. | Test class |
+| `@Inline` | A string representation of a class to be included for compilation. | Test class |
+| `@Introspect` | Includes the test file for compilation. The annotated test class must also be extended with `ToolsExtension`. An additional name must be specified in the annotation if the annotated class and file is differently named. **May require additional configuration, please see [`@Introspect` Configuration](https://github.com/Pante/elementary/wiki/@Introspect-Configuration).** | Test class |
+| `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. | Test class |
 
 ## Appendix
 
