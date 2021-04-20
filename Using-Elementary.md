@@ -203,7 +203,7 @@ Let’s break down the code snippet:
 
 ## Further Reading
 
-Elementary provides two more examples that illustrate how to use `JavacExtension` and `ToolsExtension` which may be found [here](https://github.com/Pante/elementary/tree/master/elementary/src/test/java/example). In addition, Elementary is used in production by Satisfactory to test the multiple assertions that it contain, the tests can be found [here](https://github.com/Pante/elementary/tree/master/satisfactory/src/test/java/com/karuslabs/satisfactory). 
+Elementary provides two more examples that illustrate how to use `JavacExtension` and `ToolsExtension` which may be found [here](https://github.com/Pante/elementary/tree/master/elementary/src/test/java/example). In addition, Elementary is used in production by Satisfactory to test the multiple assertions that it contains, the tests can be found [here](https://github.com/Pante/elementary/tree/master/satisfactory/src/test/java/com/karuslabs/satisfactory). 
 
 The Javadocs can be found [here](https://repo.karuslabs.com/repository/elementary/latest/elementary/apidocs/index.html).
 
