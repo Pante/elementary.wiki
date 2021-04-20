@@ -201,10 +201,13 @@ Let’s break down the code snippet:
 | `@Introspect` | Includes the test file for compilation. The annotated test class must also be extended with `ToolsExtension`. An additional name must be specified in the annotation if the annotated class and file is differently named. **May require additional configuration, please see [`@Introspect` Configuration](https://github.com/Pante/elementary/wiki/@Introspect-Configuration).** | Test class |
 | `@Resource` | Denotes a file on the current classpath to be included for compilation. Directories are separated by `/`. | Test class |
 
-## Appendix
+## Further Reading
 
-#### Javadocs
-[![javadoc](https://img.shields.io/badge/javadoc-latest-brightgreen.svg)](https://repo.karuslabs.com/repository/elementary/latest/elementary/apidocs/index.html)
+Elementary provides two more examples that illustrate how to use `JavacExtension` and `ToolsExtension` which may be found [here](https://github.com/Pante/elementary/tree/master/elementary/src/test/java/example). In addition, Elementary is used in production by Satisfactory to test the multiple assertions that it contain, the tests can be found [here](https://github.com/Pante/elementary/tree/master/satisfactory/src/test/java/com/karuslabs/satisfactory). 
 
-#### Parallel tests
+The Javadocs can be found [here](https://repo.karuslabs.com/repository/elementary/latest/elementary/apidocs/index.html).
+
+## Parallel JUnit Tests
 Elementary does not support parallel testing (at the moment).
+
+
