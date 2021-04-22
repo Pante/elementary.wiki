@@ -12,9 +12,4 @@
       <li><a href = "https://github.com/Pante/elementary/wiki/using-satisfactory">Getting Started</a>
     </ul>
   </li>
-  <li>Utiltary
-    <ul>
-      <li><a href = "https://github.com/Pante/elementary/wiki/using-utilitary">Getting Started</a>
-    </ul>
-  </li>
 </ul>
