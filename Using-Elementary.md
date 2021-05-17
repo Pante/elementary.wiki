@@ -33,7 +33,8 @@ Elementary is available as a maven artifact.
 <dependency>
     <groupId>com.karuslabs</groupId>
     <artifactId>elementary</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
+    <scope>test</scope>
 </dependency>
 ```
 
@@ -188,7 +189,7 @@ Let’s break down the code snippet:
 
 * The annotation processing environment can be accessed via either the `Tools` class or dependency injection into the test class's constructor or test methods.
 
-* By annotating a test case with `@Case` inside a Java source file, we can fetch it's corresponding element from Cases. A `@Case` may also contain a label to simplify retrieval. This can be used in conjunction with `@Introspect` to declare test cases in the test file.
+* By annotating a test case with `@Case` inside a Java source file, we can fetch it's corresponding element from Cases. A `@Case` may also contain a label to simplify retrieval. This can be used in conjunction with `@Introspect` to declare test cases in the test file. By default a `@Case` annotation with no given label will use its annotation target's name as its label.
 
 * Through `Cases`, we can fetch elements by either the label or index of the case. We can obtain an instance of `Cases `via `Tools.cases()` or through dependency injection.
 
