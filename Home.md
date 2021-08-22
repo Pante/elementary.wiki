@@ -12,7 +12,7 @@ Satisfactory is a declarative and composable `Element` matching library. Matchin
 Utilitary is a just library that provides frequently used utilities to simplify implementation of annotation processors. 
 
 *** 
-**Requires Java 11.** [**Why Java 11?**](https://github.com/Pante/elementary/wiki/faqwhy-does-elementary-require-java-11-and-above)
+**Requires Java 11.** [**Why Java 11?**](https://github.com/Pante/elementary/wiki/faq#why-does-elementary-require-java-11-and-above)
 
 [![CI/CD](https://github.com/Pante/elementary/workflows/Elementary%20CI/CD/badge.svg)](https://github.com/Pante/elementary/actions?query=workflow%3ACI%2FCD)
 [![Funding](https://img.shields.io/badge/%F0%9F%A4%8D%20-sponsorship-ff69b4?style=flat-square)](https://github.com/sponsors/Pante)
