@@ -1,3 +1,5 @@
+# :warning: This wiki is no longer maintained. Please refer to https://github.com/Pante/elementary/tree/master/docs instead.
+
 This article describes how to use Elementary to unit test an annotation processor. We assume that the reader is acquainted with annotation processing and the [`javax.lang.model.*`](https://docs.oracle.com/en/java/javase/11/docs/api/java.compiler/javax/lang/model/package-summary.html) packages.
 
 If you learn best by jumping straight into code, check out the [Gradle demo project](https://github.com/toolforger/elementary-demo) contributed by ToolForger!
