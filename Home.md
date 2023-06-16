@@ -1,4 +1,7 @@
+# :warning: This wiki is no longer maintained. Please refer to https://github.com/Pante/elementary/tree/master/docs instead.
+
 ## The Elementary project is a suite of libraries that simplify creating and unit testing annotation processors
+
 * Composable `Element` matching 
 * Provides a real annotation processing environment in unit tests.
 * Utilities to define and retrieve `Element` representations of syntactical constructs using idiomatic code
